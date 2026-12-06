@@ -81,6 +81,12 @@
     "error": {
       "title": "Nie udało się wczytać przepisu"
     },
+    "edit": "Edytuj przepis",
+    "delete": "Usuń przepis",
+    "deleteHint": "Przepis oraz jego zdjęcia i filmy zostaną usunięte. Tego nie można cofnąć.",
+    "deleteConfirm": "Usuń",
+    "deleting": "Usuwanie…",
+    "deleteError": "Nie udało się usunąć przepisu. Spróbuj ponownie za chwilę.",
     "mediaFailed": "Przepis został zapisany, ale nie udało się przesłać niektórych zdjęć lub filmów. Możesz dodać je poniżej.",
     "addMedia": "Dodaj zdjęcia i filmy",
     "upload": "Prześlij",

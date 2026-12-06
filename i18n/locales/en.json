@@ -81,6 +81,12 @@
     "error": {
       "title": "Could not load this recipe"
     },
+    "edit": "Edit recipe",
+    "delete": "Delete recipe",
+    "deleteHint": "This removes the recipe and its photos and videos. It cannot be undone.",
+    "deleteConfirm": "Delete",
+    "deleting": "Deleting…",
+    "deleteError": "Could not delete the recipe. Try again in a moment.",
     "mediaFailed": "The recipe was saved, but some photos or videos could not be uploaded. You can add them below.",
     "addMedia": "Add photos and videos",
     "upload": "Upload",

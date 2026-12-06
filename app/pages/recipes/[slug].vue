@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RecipeDetail } from '~/types'
+import { buildRecipeUpdate, recipeToForm, type RecipeFormValues } from '~/utils/recipeForm'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -26,6 +27,75 @@ const moreImages = computed(() => recipe.value?.images.slice(1) ?? [])
 const meta = computed(() => (recipe.value ? recipeMeta(recipe.value) : []))
 
 const editingIngredients = ref(false)
+const editingRecipe = ref(false)
+const confirmingDelete = ref(false)
+const saving = ref(false)
+const deleting = ref(false)
+const errorKey = ref<string | null>(null)
+const form = reactive<RecipeFormValues>({
+  locale: 'en',
+  title: '',
+  description: '',
+  servings: null,
+  prepMinutes: null,
+  cookMinutes: null,
+  ingredients: '',
+  steps: '',
+})
+
+function startEdit() {
+  if (!recipe.value) {
+    return
+  }
+  Object.assign(form, recipeToForm(recipe.value))
+  editingIngredients.value = false
+  confirmingDelete.value = false
+  errorKey.value = null
+  editingRecipe.value = true
+}
+
+function cancelEdit() {
+  editingRecipe.value = false
+  errorKey.value = null
+}
+
+async function saveRecipe() {
+  if (!recipe.value) {
+    return
+  }
+  saving.value = true
+  errorKey.value = null
+  try {
+    await $fetch(`/recipes/${recipe.value.slug}`, {
+      baseURL: '/api',
+      method: 'PUT',
+      body: buildRecipeUpdate(form),
+    })
+    await refresh()
+    editingRecipe.value = false
+  } catch (error) {
+    errorKey.value = (error as { statusCode?: number }).statusCode === 422
+      ? 'recipeNew.error.invalid'
+      : 'recipeNew.error.generic'
+  } finally {
+    saving.value = false
+  }
+}
+
+async function deleteRecipe() {
+  if (!recipe.value) {
+    return
+  }
+  deleting.value = true
+  errorKey.value = null
+  try {
+    await $fetch(`/recipes/${recipe.value.slug}`, { baseURL: '/api', method: 'DELETE' })
+    await navigateTo(localePath('/recipes'))
+  } catch {
+    errorKey.value = 'recipe.deleteError'
+    deleting.value = false
+  }
+}
 
 async function onIngredientsSaved() {
   await refresh()
@@ -59,7 +129,86 @@ function onUploaded() {
 
     <!-- A recipe may only exist in another language, so it declares its own. -->
     <template v-else>
-      <article :lang="recipe.locale">
+      <div class="toolbar">
+        <button v-if="!editingRecipe" class="edit" type="button" @click="startEdit">
+          {{ t('recipe.edit') }}
+        </button>
+        <button
+          v-if="!confirmingDelete"
+          class="edit danger"
+          type="button"
+          :disabled="deleting"
+          @click="confirmingDelete = true"
+        >
+          {{ t('recipe.delete') }}
+        </button>
+      </div>
+
+      <div v-if="confirmingDelete" class="confirm" role="alert">
+        <p>{{ t('recipe.deleteHint') }}</p>
+        <div class="actions">
+          <button class="button danger" type="button" :disabled="deleting" @click="deleteRecipe">
+            {{ deleting ? t('recipe.deleting') : t('recipe.deleteConfirm') }}
+          </button>
+          <button class="button secondary" type="button" :disabled="deleting" @click="confirmingDelete = false">
+            {{ t('recipeNew.cancel') }}
+          </button>
+        </div>
+      </div>
+
+      <p v-if="errorKey && !editingRecipe" class="error" role="alert">{{ t(errorKey) }}</p>
+
+      <form v-if="editingRecipe" class="form" :lang="recipe.locale" @submit.prevent="saveRecipe">
+        <label class="field">
+          <span>{{ t('recipeNew.fields.title') }}</span>
+          <input v-model="form.title" type="text" required maxlength="300" />
+        </label>
+
+        <label class="field">
+          <span>{{ t('recipeNew.fields.description') }}</span>
+          <textarea v-model="form.description" rows="3" />
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>{{ t('recipeNew.fields.servings') }}</span>
+            <input v-model.number="form.servings" type="number" min="1" step="1" />
+          </label>
+          <label class="field">
+            <span>{{ t('recipeNew.fields.prepMinutes') }}</span>
+            <input v-model.number="form.prepMinutes" type="number" min="0" step="1" />
+          </label>
+          <label class="field">
+            <span>{{ t('recipeNew.fields.cookMinutes') }}</span>
+            <input v-model.number="form.cookMinutes" type="number" min="0" step="1" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>{{ t('recipeNew.fields.ingredients') }}</span>
+          <textarea v-model="form.ingredients" rows="6" />
+          <small>{{ t('recipeNew.hints.onePerLine') }}</small>
+        </label>
+
+        <label class="field">
+          <span>{{ t('recipeNew.fields.steps') }}</span>
+          <textarea v-model="form.steps" rows="8" />
+          <small>{{ t('recipeNew.hints.onePerLine') }}</small>
+        </label>
+
+        <p v-if="errorKey" class="error" role="alert">{{ t(errorKey) }}</p>
+
+        <div class="actions">
+          <button class="button" type="submit" :disabled="saving">
+            {{ saving ? t('recipeNew.saving') : t('recipeNew.save') }}
+          </button>
+          <button class="cancel" type="button" :disabled="saving" @click="cancelEdit">
+            {{ t('recipeNew.cancel') }}
+          </button>
+        </div>
+      </form>
+
+      <article v-else :lang="recipe.locale">
         <h1 class="page-title">{{ recipe.title }}</h1>
         <p v-if="recipe.description" class="description">{{ recipe.description }}</p>
         <ul v-if="meta.length" class="meta">
@@ -146,7 +295,12 @@ function onUploaded() {
         </section>
       </article>
 
-      <RecipeMediaUpload :slug="recipe.slug" :cover-hint="!recipe.images.length" @uploaded="onUploaded" />
+      <RecipeMediaUpload
+        v-if="!editingRecipe"
+        :slug="recipe.slug"
+        :cover-hint="!recipe.images.length"
+        @uploaded="onUploaded"
+      />
     </template>
   </section>
 </template>
@@ -235,6 +389,65 @@ article > section {
 }
 
 .edit:hover {
+  color: var(--color-text);
+}
+
+.edit.danger,
+.edit.danger:hover {
+  color: var(--color-danger);
+}
+
+.toolbar {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.confirm {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+}
+
+.confirm p {
+  margin: 0 0 0.85rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 36rem;
+  margin-top: 1.5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.button.danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.cancel {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cancel:hover {
   color: var(--color-text);
 }
 
