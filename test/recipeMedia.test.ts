@@ -4,6 +4,7 @@ import {
   MAX_VIDEO_BYTES,
   mediaKind,
   mediaProblem,
+  moveId,
   uploadMedia,
   type MediaApi,
 } from '../app/utils/recipeMedia'
@@ -21,6 +22,21 @@ function fakeApi(overrides: Partial<MediaApi> = {}): MediaApi {
     ...overrides,
   }
 }
+
+describe('moveId', () => {
+  const ids = ['a', 'b', 'c']
+
+  it('moves an item earlier or later', () => {
+    expect(moveId(ids, 'b', -1)).toEqual(['b', 'a', 'c'])
+    expect(moveId(ids, 'b', 1)).toEqual(['a', 'c', 'b'])
+  })
+
+  it('refuses to move past either end or an unknown id', () => {
+    expect(moveId(ids, 'a', -1)).toBeNull()
+    expect(moveId(ids, 'c', 1)).toBeNull()
+    expect(moveId(ids, 'z', 1)).toBeNull()
+  })
+})
 
 describe('mediaKind', () => {
   it.each([

@@ -8,6 +8,19 @@ export const VIDEO_TYPES = ['video/mp4', 'video/webm']
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 export const MAX_VIDEO_BYTES = 200 * 1024 * 1024
 
+/** Ids after moving `id` one step toward the start (`-1`) or the end (`1`). Null when it cannot move. */
+export function moveId(ids: readonly string[], id: string, direction: -1 | 1): string[] | null {
+  const index = ids.indexOf(id)
+  const next = index + direction
+  if (index < 0 || next < 0 || next >= ids.length) {
+    return null
+  }
+  const copy = [...ids]
+  const [item] = copy.splice(index, 1)
+  copy.splice(next, 0, item!)
+  return copy
+}
+
 export function mediaKind(file: Pick<File, 'type'>): MediaKind | null {
   if (IMAGE_TYPES.includes(file.type)) {
     return 'images'

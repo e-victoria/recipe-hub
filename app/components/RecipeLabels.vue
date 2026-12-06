@@ -14,6 +14,10 @@ const creating = ref(false)
 const catalog = ref<Label[] | null>(null)
 const selected = ref<string[]>([])
 const newName = ref('')
+const renamingId = ref<string | null>(null)
+const renameName = ref('')
+const confirmingId = ref<string | null>(null)
+const labelBusy = ref(false)
 const errorKey = ref<string | null>(null)
 
 function textFor(label: Label) {
@@ -46,7 +50,61 @@ async function startEdit() {
 
 function cancelEdit() {
   editing.value = false
+  renamingId.value = null
+  confirmingId.value = null
   errorKey.value = null
+}
+
+function startRename(label: Label) {
+  renamingId.value = label.id
+  renameName.value = label.name ?? ''
+  confirmingId.value = null
+  errorKey.value = null
+}
+
+async function rename(label: Label) {
+  const name = renameName.value.trim()
+  if (!name || labelBusy.value) {
+    return
+  }
+  labelBusy.value = true
+  errorKey.value = null
+  try {
+    const updated = await $fetch<Label>(`/labels/${label.id}`, {
+      baseURL: '/api',
+      method: 'PUT',
+      body: { name } satisfies LabelCreate,
+    })
+    catalog.value = (catalog.value ?? []).map((item) => (item.id === updated.id ? updated : item))
+    renamingId.value = null
+    emit('saved')
+  } catch (error) {
+    errorKey.value = errorDetail(error) === 'label already exists'
+      ? 'recipe.labels.error.duplicate'
+      : 'recipe.labels.error.generic'
+  } finally {
+    labelBusy.value = false
+  }
+}
+
+async function removeLabel(label: Label) {
+  if (labelBusy.value) {
+    return
+  }
+  labelBusy.value = true
+  errorKey.value = null
+  try {
+    await $fetch(`/labels/${label.id}`, { baseURL: '/api', method: 'DELETE' })
+    catalog.value = (catalog.value ?? []).filter((item) => item.id !== label.id)
+    selected.value = selected.value.filter((id) => id !== label.id)
+    confirmingId.value = null
+    renamingId.value = null
+    emit('saved')
+  } catch {
+    errorKey.value = 'recipe.labels.error.generic'
+  } finally {
+    labelBusy.value = false
+  }
 }
 
 async function createLabel() {
@@ -115,19 +173,50 @@ async function save() {
     <p v-else-if="!editing" class="hint">{{ t('recipe.labels.none') }}</p>
 
     <div v-else class="editor">
-      <div v-if="!loading" class="choices" role="group" :aria-label="t('recipe.labels.title')">
-        <button
-          v-for="label in catalog"
-          :key="label.id"
-          type="button"
-          class="choice"
-          :class="{ on: selected.includes(label.id) }"
-          :aria-pressed="selected.includes(label.id)"
-          @click="toggle(label.id)"
-        >
-          {{ textFor(label) }}
-        </button>
-      </div>
+      <ul v-if="!loading" class="manage">
+        <li v-for="label in catalog" :key="label.id">
+          <button
+            type="button"
+            class="choice"
+            :class="{ on: selected.includes(label.id) }"
+            :aria-pressed="selected.includes(label.id)"
+            @click="toggle(label.id)"
+          >
+            {{ textFor(label) }}
+          </button>
+          <div v-if="!label.builtin" class="label-actions">
+            <form v-if="renamingId === label.id" class="rename" @submit.prevent="rename(label)">
+              <label class="field">
+                <span class="visually-hidden">{{ t('recipe.labels.name') }}</span>
+                <input v-model="renameName" type="text" maxlength="100" required />
+              </label>
+              <button class="text-button" type="submit" :disabled="labelBusy || !renameName.trim()">
+                {{ labelBusy ? t('recipe.labels.renaming') : t('recipe.labels.rename') }}
+              </button>
+              <button class="text-button" type="button" :disabled="labelBusy" @click="renamingId = null">
+                {{ t('recipeNew.cancel') }}
+              </button>
+            </form>
+            <template v-else-if="confirmingId === label.id">
+              <p class="hint">{{ t('recipe.labels.deleteHint') }}</p>
+              <button class="text-button danger" type="button" :disabled="labelBusy" @click="removeLabel(label)">
+                {{ t('recipe.labels.deleteConfirm') }}
+              </button>
+              <button class="text-button" type="button" :disabled="labelBusy" @click="confirmingId = null">
+                {{ t('recipeNew.cancel') }}
+              </button>
+            </template>
+            <template v-else>
+              <button class="text-button" type="button" @click="startRename(label)">
+                {{ t('recipe.labels.rename') }}
+              </button>
+              <button class="text-button danger" type="button" @click="confirmingId = label.id">
+                {{ t('recipe.labels.delete') }}
+              </button>
+            </template>
+          </div>
+        </li>
+      </ul>
 
       <form class="create" @submit.prevent="createLabel">
         <label class="field">
@@ -191,10 +280,30 @@ h2 {
   max-width: 36rem;
 }
 
-.choices {
+.manage {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.label-actions,
+.rename {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.rename .field {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.text-button.danger {
+  color: var(--color-danger);
 }
 
 .choice {

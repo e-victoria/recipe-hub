@@ -3,6 +3,7 @@ import type { Nutrition } from '../app/types'
 import {
   buildNutritionUpdate,
   listedMacros,
+  needsNutritionFill,
   nutritionToForm,
   type NutritionFormValues,
 } from '../app/utils/nutritionForm'
@@ -84,6 +85,15 @@ describe('buildNutritionUpdate', () => {
       micronutrients: { ...form().micronutrients, vitamin_c_mg: '-2' },
     }))).toEqual({ ok: false })
     expect(buildNutritionUpdate(form({ calories_kcal: '12.5' }))).toEqual({ ok: false })
+  })
+})
+
+describe('needsNutritionFill', () => {
+  it('asks for an estimate only when ingredients exist and nutrition does not', () => {
+    expect(needsNutritionFill(['200 g flour'], null)).toBe(true)
+    expect(needsNutritionFill(['  '], null)).toBe(false)
+    expect(needsNutritionFill([], null)).toBe(false)
+    expect(needsNutritionFill(['200 g flour'], estimated)).toBe(false)
   })
 })
 

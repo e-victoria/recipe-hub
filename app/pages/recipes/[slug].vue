@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RecipeDetail } from '~/types'
-import { buildRecipeUpdate, recipeToForm, type RecipeFormValues } from '~/utils/recipeForm'
+import { buildRecipeUpdate, recipeToForm, splitLines, type RecipeFormValues } from '~/utils/recipeForm'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -14,6 +14,8 @@ const { data: recipe, error, status, refresh } = await useFetch<RecipeDetail>(`/
 
 // Set after the new recipe form could not upload everything; gone once a later upload works.
 const mediaFailed = ref(Boolean(route.query.mediaFailed))
+const nutritionFailed = ref(Boolean(route.query.nutritionFailed))
+const { fillMissingNutrition } = useNutritionFill()
 
 const notFound = computed(() => error.value?.statusCode === 404)
 if (notFound.value) {
@@ -23,7 +25,6 @@ if (notFound.value) {
 useHead({ title: () => `${recipe.value?.title ?? t('recipes.title')} · ${t('app.name')}` })
 
 const cover = computed(() => recipe.value?.images[0])
-const moreImages = computed(() => recipe.value?.images.slice(1) ?? [])
 const meta = computed(() => (recipe.value ? recipeMeta(recipe.value) : []))
 
 const editingIngredients = ref(false)
@@ -65,12 +66,21 @@ async function saveRecipe() {
   }
   saving.value = true
   errorKey.value = null
+  const missingNutrition = recipe.value.nutrition == null
   try {
     await $fetch(`/recipes/${recipe.value.slug}`, {
       baseURL: '/api',
       method: 'PUT',
       body: buildRecipeUpdate(form),
     })
+    if (missingNutrition) {
+      nutritionFailed.value = !await fillMissingNutrition(
+        recipe.value.slug,
+        form.locale,
+        splitLines(form.ingredients),
+        null,
+      )
+    }
     await refresh()
     editingRecipe.value = false
   } catch (error) {
@@ -113,6 +123,7 @@ function onUploaded() {
     <NuxtLink class="back" :to="localePath('/recipes')">← {{ t('recipe.back') }}</NuxtLink>
 
     <p v-if="recipe && mediaFailed" class="notice" role="alert">{{ t('recipe.mediaFailed') }}</p>
+    <p v-if="recipe && nutritionFailed" class="notice" role="alert">{{ t('recipe.nutrition.missing') }}</p>
 
     <div v-if="notFound" class="state">
       <h1 class="state-title">{{ t('recipe.notFound.title') }}</h1>
@@ -282,30 +293,14 @@ function onUploaded() {
           @saved="refresh()"
         />
 
-        <section v-if="moreImages.length">
-          <h2>{{ t('recipe.photos') }}</h2>
-          <ul class="gallery">
-            <li v-for="(image, index) in moreImages" :key="image.id">
-              <img
-                :src="image.url"
-                :alt="t('recipe.imageAlt', { title: recipe.title, number: index + 2 })"
-                :width="image.width ?? undefined"
-                :height="image.height ?? undefined"
-                loading="lazy"
-                decoding="async"
-              />
-            </li>
-          </ul>
-        </section>
-
-        <section v-if="recipe.videos.length">
-          <h2>{{ t('recipe.videos') }}</h2>
-          <div class="videos">
-            <video v-for="video in recipe.videos" :key="video.id" controls playsinline preload="metadata">
-              <source :src="video.url" :type="video.content_type" />
-            </video>
-          </div>
-        </section>
+        <RecipeMedia
+          v-if="recipe.images.length || recipe.videos.length"
+          :slug="recipe.slug"
+          :title="recipe.title"
+          :images="recipe.images"
+          :videos="recipe.videos"
+          @changed="refresh()"
+        />
 
         <RecipeComments :slug="recipe.slug" />
       </article>
@@ -503,38 +498,6 @@ article > section {
 
 .steps li {
   padding-left: 0.35rem;
-}
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gallery img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius);
-  object-fit: cover;
-  aspect-ratio: 4 / 3;
-  background: var(--color-subtle);
-}
-
-.videos {
-  display: grid;
-  gap: 1rem;
-}
-
-.videos video {
-  display: block;
-  width: 100%;
-  max-height: 32rem;
-  border-radius: var(--radius-large);
-  background: #000;
 }
 
 .notice {
