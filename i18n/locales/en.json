@@ -33,6 +33,8 @@
   },
   "nav": {
     "recipes": "Recipes",
+    "plan": "Meal plan",
+    "family": "Family",
     "login": "Log in",
     "logout": "Log out",
     "account": "Logged in as {email}"
@@ -53,7 +55,17 @@
       "title": "Could not load recipes",
       "hint": "Check your connection and try again.",
       "retry": "Try again"
-    }
+    },
+    "filters": {
+      "label": "Filter by label",
+      "all": "All"
+    },
+    "filterEmpty": {
+      "title": "Nothing with this label",
+      "hint": "No recipes carry this label. Try another one, or show all recipes."
+    },
+    "loadMore": "Show more recipes",
+    "loadingMore": "Loading…"
   },
   "media": {
     "field": "Photos and videos",
@@ -90,7 +102,76 @@
     "mediaFailed": "The recipe was saved, but some photos or videos could not be uploaded. You can add them below.",
     "addMedia": "Add photos and videos",
     "upload": "Upload",
-    "uploadFailed": "Some files could not be uploaded. Try again."
+    "uploadFailed": "Some files could not be uploaded. Try again.",
+    "portions": {
+      "title": "Portions",
+      "current": "Servings now: {value}",
+      "new": "New servings",
+      "scale": "Scale ingredients",
+      "scaling": "Scaling…",
+      "unknown": "Set the number of servings with Edit before the ingredients can be scaled.",
+      "error": "Could not change the servings. Try again in a moment."
+    },
+    "nutrition": {
+      "title": "Nutrition",
+      "empty": "No nutrition data yet.",
+      "basisLabel": "Amounts",
+      "basis": {
+        "serving": "Per serving",
+        "recipe": "Whole recipe"
+      },
+      "source": {
+        "manual": "Entered by you",
+        "estimated": "Estimated"
+      },
+      "edit": "Edit nutrition",
+      "estimate": "Estimate from ingredients",
+      "estimating": "Estimating…",
+      "save": "Save nutrition",
+      "clearHint": "Leave every number blank to remove the nutrition data.",
+      "fields": {
+        "calories_kcal": "Calories (kcal)",
+        "protein_g": "Protein (g)",
+        "fat_g": "Fat (g)",
+        "carbohydrate_g": "Carbohydrate (g)",
+        "fiber_g": "Fiber (g)",
+        "sodium_mg": "Sodium (mg)",
+        "potassium_mg": "Potassium (mg)",
+        "calcium_mg": "Calcium (mg)",
+        "iron_mg": "Iron (mg)",
+        "vitamin_a_ug": "Vitamin A (µg)",
+        "vitamin_c_mg": "Vitamin C (mg)",
+        "vitamin_d_ug": "Vitamin D (µg)"
+      },
+      "error": {
+        "invalid": "Nutrition values cannot be negative.",
+        "generic": "Could not save nutrition. Try again in a moment."
+      }
+    },
+    "labels": {
+      "title": "Labels",
+      "edit": "Edit labels",
+      "save": "Save labels",
+      "saving": "Saving…",
+      "none": "No labels yet.",
+      "create": "New label",
+      "name": "Label name",
+      "add": "Add label",
+      "adding": "Adding…",
+      "error": {
+        "duplicate": "You already have a label with this name.",
+        "generic": "Could not update the labels. Try again in a moment."
+      }
+    },
+    "comments": {
+      "title": "Notes",
+      "empty": "No notes yet.",
+      "placeholder": "A note for next time",
+      "add": "Add note",
+      "adding": "Adding…",
+      "delete": "Delete note",
+      "error": "Could not update the notes. Try again in a moment."
+    }
   },
   "ingredients": {
     "edit": "Edit",
@@ -153,6 +234,26 @@
     "error": {
       "invalid": "Some fields are not valid. Check them and try again.",
       "generic": "Could not save the recipe. Try again in a moment."
+    },
+    "modes": {
+      "label": "How do you want to add it?",
+      "write": "Write",
+      "paste": "Paste",
+      "ask": "Ask"
+    },
+    "paste": {
+      "text": "Recipe text",
+      "textHint": "Paste a recipe you copied from somewhere.",
+      "url": "Or a link",
+      "urlHint": "A web address of a recipe page. Use the text or the link, not both.",
+      "submit": "Fill the form",
+      "working": "Reading…"
+    },
+    "ask": {
+      "request": "What do you want to cook?",
+      "placeholder": "e.g. a quick weeknight soup with lentils",
+      "submit": "Suggest a recipe",
+      "working": "Thinking…"
     }
   },
   "auth": {
@@ -183,6 +284,96 @@
       "invalidInput": "Check your email, and use a password of at least 8 characters.",
       "tooMany": "Too many attempts. Wait a few minutes and try again.",
       "generic": "Something went wrong. Try again in a moment."
+    }
+  },
+  "assistant": {
+    "error": {
+      "unavailable": "The assistant is not available right now.",
+      "tooMany": "Too many requests. Wait a while and try again.",
+      "invalid": "Check what you entered and try again.",
+      "generic": "The assistant could not do that. Try again in a moment."
+    }
+  },
+  "label": {
+    "builtin": {
+      "kids-friendly": "Kids friendly",
+      "thermomix": "Thermomix"
+    }
+  },
+  "family": {
+    "title": "Family",
+    "empty": {
+      "title": "No one here yet",
+      "hint": "Add the people you cook for, with their tastes and what they need to watch."
+    },
+    "add": "Add a person",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "save": "Save",
+    "delete": "Remove",
+    "deleteHint": "This removes {name} and their meals from the plan. It cannot be undone.",
+    "deleteConfirm": "Remove",
+    "deleting": "Removing…",
+    "fields": {
+      "name": "Name",
+      "preferences": "Preferences",
+      "dailyCalories": "Daily calories",
+      "health": "Health conditions"
+    },
+    "calories": "{value} kcal a day",
+    "error": {
+      "invalid": "Check the name and the calorie number, then try again.",
+      "generic": "Could not save. Try again in a moment.",
+      "delete": "Could not remove this person. Try again in a moment.",
+      "load": "Could not load your family."
+    }
+  },
+  "plan": {
+    "title": "Meal plan",
+    "thisWeek": "This week",
+    "prev": "Previous week",
+    "next": "Next week",
+    "view": {
+      "label": "View",
+      "calendar": "Calendar",
+      "list": "List"
+    },
+    "slots": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snack": "Snack"
+    },
+    "remove": "Remove",
+    "emptyDay": "Nothing planned",
+    "unknownMember": "Someone",
+    "add": {
+      "title": "Add a meal",
+      "day": "Day",
+      "member": "Who",
+      "slot": "Meal",
+      "recipe": "Recipe",
+      "servings": "Servings",
+      "servingsHint": "Optional.",
+      "submit": "Add to the plan",
+      "saving": "Adding…"
+    },
+    "noFamily": {
+      "title": "Add your family first",
+      "hint": "Meals are planned for people. Add someone, then come back.",
+      "link": "Go to family"
+    },
+    "noRecipes": {
+      "title": "No recipes to plan",
+      "hint": "Add a recipe before you put it on the menu.",
+      "link": "Add a recipe"
+    },
+    "error": {
+      "load": "Could not load the meal plan.",
+      "conflict": "This person already has that meal on this day.",
+      "missing": "That person or recipe could not be found.",
+      "invalid": "Check the meal and try again.",
+      "generic": "Could not update the plan. Try again in a moment."
     }
   }
 }
