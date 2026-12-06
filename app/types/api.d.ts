@@ -114,9 +114,17 @@ export interface paths {
          * @description One recipe with its media, with text in `locale` where a translation exists.
          */
         get: operations["get_recipe_recipes__slug__get"];
-        put?: never;
+        /**
+         * Update Recipe
+         * @description Replace the servings and times, and the text in one locale. The slug stays put.
+         */
+        put: operations["update_recipe_recipes__slug__put"];
         post?: never;
-        delete?: never;
+        /**
+         * Delete Recipe
+         * @description Delete this recipe and the files stored for it.
+         */
+        delete: operations["delete_recipe_recipes__slug__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -557,6 +565,22 @@ export interface components {
             steps: string[];
         };
         /**
+         * RecipeUpdate
+         * @description Replaces the servings and times, and the text of one existing locale.
+         *
+         *     The slug stays as it is, so links keep working. A locale the recipe does not
+         *     have yet is refused; this does not add a translation.
+         */
+        RecipeUpdate: {
+            /** Servings */
+            servings: number | null;
+            /** Prep Minutes */
+            prep_minutes: number | null;
+            /** Cook Minutes */
+            cook_minutes: number | null;
+            translation: components["schemas"]["RecipeTranslationIn"];
+        };
+        /**
          * RecipeVideo
          * @description `url` is presigned and expires; fetch the recipe again for a fresh one.
          */
@@ -821,6 +845,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecipeDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_recipe_recipes__slug__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recipe_recipes__slug__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

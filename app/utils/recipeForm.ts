@@ -1,4 +1,4 @@
-import type { Locale, RecipeCreate } from '~/types'
+import type { Locale, RecipeCreate, RecipeDetail, RecipeUpdate } from '~/types'
 
 export interface RecipeFormValues {
   locale: Locale
@@ -32,14 +32,38 @@ export function buildRecipePayload(form: RecipeFormValues): RecipeCreate {
     servings: toNumberOrNull(form.servings),
     prep_minutes: toNumberOrNull(form.prepMinutes),
     cook_minutes: toNumberOrNull(form.cookMinutes),
-    translations: [
-      {
-        locale: form.locale,
-        title: form.title.trim(),
-        description: form.description.trim() || null,
-        ingredients: splitLines(form.ingredients),
-        steps: splitLines(form.steps),
-      },
-    ],
+    translations: [translationFromForm(form)],
+  }
+}
+
+export function recipeToForm(recipe: RecipeDetail): RecipeFormValues {
+  return {
+    locale: recipe.locale,
+    title: recipe.title,
+    description: recipe.description ?? '',
+    servings: recipe.servings,
+    prepMinutes: recipe.prep_minutes,
+    cookMinutes: recipe.cook_minutes,
+    ingredients: recipe.ingredients.join('\n'),
+    steps: recipe.steps.join('\n'),
+  }
+}
+
+export function buildRecipeUpdate(form: RecipeFormValues): RecipeUpdate {
+  return {
+    servings: toNumberOrNull(form.servings),
+    prep_minutes: toNumberOrNull(form.prepMinutes),
+    cook_minutes: toNumberOrNull(form.cookMinutes),
+    translation: translationFromForm(form),
+  }
+}
+
+function translationFromForm(form: RecipeFormValues) {
+  return {
+    locale: form.locale,
+    title: form.title.trim(),
+    description: form.description.trim() || null,
+    ingredients: splitLines(form.ingredients),
+    steps: splitLines(form.steps),
   }
 }
