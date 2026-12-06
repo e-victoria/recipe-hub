@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { Locale, Recipe, RecipeDraft, RecipeImportRequest, RecipeInventRequest } from '~/types'
 import { recipeAssistantErrorKey, statusCodeOf } from '~/utils/httpError'
+import { needsNutritionFill } from '~/utils/nutritionForm'
 import { draftToForm } from '~/utils/recipeDraft'
+import { splitLines } from '~/utils/recipeForm'
 
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
@@ -22,6 +24,8 @@ const errorKey = ref<string | null>(null)
 const files = ref<File[]>([])
 const uploading = ref<number | null>(null)
 const mediaApi = useMediaApi()
+const { fillMissingNutrition } = useNutritionFill()
+const estimatingNutrition = ref(false)
 
 const mode = ref<'write' | 'paste' | 'ask'>('write')
 const pasteText = ref('')
@@ -110,9 +114,19 @@ async function submit() {
     const failed = await uploadMedia(files.value, mediaApi(recipe.slug), (current) => {
       uploading.value = current
     })
+    const lines = splitLines(form.ingredients)
+    estimatingNutrition.value = needsNutritionFill(lines, null)
+    const nutritionOk = await fillMissingNutrition(recipe.slug, form.locale, lines, null)
     // The recipe exists by now, so saving again would duplicate it: show it with a notice instead.
-    await navigateTo(failed.length
-      ? localePath({ path: `/recipes/${recipe.slug}`, query: { mediaFailed: '1' } })
+    const query: Record<string, string> = {}
+    if (failed.length) {
+      query.mediaFailed = '1'
+    }
+    if (!nutritionOk) {
+      query.nutritionFailed = '1'
+    }
+    await navigateTo(Object.keys(query).length
+      ? localePath({ path: `/recipes/${recipe.slug}`, query })
       : localePath('/recipes'))
   } catch (error) {
     errorKey.value = (error as { statusCode?: number }).statusCode === 422
@@ -121,6 +135,7 @@ async function submit() {
   } finally {
     submitting.value = false
     uploading.value = null
+    estimatingNutrition.value = false
   }
 }
 </script>
@@ -233,7 +248,9 @@ async function submit() {
           <template v-if="uploading">
             {{ t('media.uploading', { current: uploading, total: files.length }) }}
           </template>
-          <template v-else>{{ submitting ? t('recipeNew.saving') : t('recipeNew.save') }}</template>
+          <template v-else>
+            {{ estimatingNutrition ? t('recipe.nutrition.estimating') : submitting ? t('recipeNew.saving') : t('recipeNew.save') }}
+          </template>
         </button>
         <NuxtLink class="cancel" :to="localePath('/recipes')">{{ t('recipeNew.cancel') }}</NuxtLink>
       </div>

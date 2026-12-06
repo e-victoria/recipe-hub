@@ -119,6 +119,14 @@ export function buildNutritionUpdate(form: NutritionFormValues): NutritionParse 
   }
 }
 
+/** True when a save should ask the assistant to fill nutrition in. */
+export function needsNutritionFill(
+  ingredients: readonly string[],
+  nutrition: Nutrition | null | undefined,
+): boolean {
+  return nutrition == null && ingredients.some((line) => line.trim().length > 0)
+}
+
 export function listedMacros(nutrition: Nutrition): ListedMacro[] {
   const items: { key: MacroField, value: number | null | undefined }[] = [
     { key: 'calories_kcal', value: nutrition.calories_kcal },

@@ -128,6 +128,7 @@
       "estimate": "Estimate from ingredients",
       "estimating": "Estimating…",
       "save": "Save nutrition",
+      "missing": "Nutrition could not be estimated. You can estimate it below.",
       "clearHint": "Leave every number blank to remove the nutrition data.",
       "fields": {
         "calories_kcal": "Calories (kcal)",
@@ -158,10 +159,22 @@
       "name": "Label name",
       "add": "Add label",
       "adding": "Adding…",
+      "rename": "Rename",
+      "renaming": "Renaming…",
+      "delete": "Delete label",
+      "deleteHint": "This removes the label from every recipe. It cannot be undone.",
+      "deleteConfirm": "Delete",
       "error": {
         "duplicate": "You already have a label with this name.",
         "generic": "Could not update the labels. Try again in a moment."
       }
+    },
+    "media": {
+      "cover": "Cover",
+      "moveEarlier": "Move earlier",
+      "moveLater": "Move later",
+      "remove": "Remove",
+      "error": "Could not update the photos or videos. Try again in a moment."
     },
     "comments": {
       "title": "Notes",
@@ -345,6 +358,12 @@
       "snack": "Snack"
     },
     "remove": "Remove",
+    "edit": {
+      "action": "Edit",
+      "title": "Edit this meal",
+      "submit": "Save",
+      "saving": "Saving…"
+    },
     "emptyDay": "Nothing planned",
     "unknownMember": "Someone",
     "add": {

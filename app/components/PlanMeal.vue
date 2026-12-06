@@ -6,7 +6,7 @@ defineProps<{
   memberName: string
   busy: boolean
 }>()
-defineEmits<{ remove: [] }>()
+defineEmits<{ edit: [], remove: [] }>()
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -18,9 +18,14 @@ const localePath = useLocalePath()
     <p class="who">{{ memberName }}</p>
     <NuxtLink class="recipe" :to="localePath(`/recipes/${entry.recipe_slug}`)">{{ entry.recipe_title }}</NuxtLink>
     <p v-if="entry.servings" class="servings">{{ t('recipes.meta.servings', { value: entry.servings }) }}</p>
-    <button class="text-button" type="button" :disabled="busy" @click="$emit('remove')">
-      {{ t('plan.remove') }}
-    </button>
+    <div class="actions">
+      <button class="text-button quiet" type="button" :disabled="busy" @click="$emit('edit')">
+        {{ t('plan.edit.action') }}
+      </button>
+      <button class="text-button" type="button" :disabled="busy" @click="$emit('remove')">
+        {{ t('plan.remove') }}
+      </button>
+    </div>
   </article>
 </template>
 
@@ -70,9 +75,15 @@ const localePath = useLocalePath()
   font-size: 0.8125rem;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  margin-top: 0.25rem;
+}
+
 .text-button {
   justify-self: start;
-  margin-top: 0.25rem;
   padding: 0;
   border: 0;
   background: none;
@@ -82,6 +93,14 @@ const localePath = useLocalePath()
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
+}
+
+.text-button.quiet {
+  color: var(--color-muted);
+}
+
+.text-button.quiet:hover:not(:disabled) {
+  color: var(--color-text);
 }
 
 .text-button:disabled {

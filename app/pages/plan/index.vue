@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FamilyMember, MealPlanCreate, MealPlanEntry, MealSlot, RecipeSummary } from '~/types'
+import type { FamilyMember, MealPlanCreate, MealPlanEntry, MealPlanUpdate, MealSlot, RecipeSummary } from '~/types'
 import { statusCodeOf } from '~/utils/httpError'
 import { MEAL_SLOTS, groupMealsByDay } from '~/utils/mealPlan'
 import { parseOptionalInt } from '~/utils/numbers'
@@ -48,6 +48,7 @@ const draft = reactive({
   servings: '',
 })
 const adding = ref(false)
+const editingId = ref<string | null>(null)
 const removingId = ref<string | null>(null)
 const addErrorKey = ref<string | null>(null)
 
@@ -101,6 +102,22 @@ onMounted(() => {
   loadRemainingRecipes()
 })
 
+function startEdit(entry: MealPlanEntry) {
+  editingId.value = entry.id
+  draft.day = entry.day
+  draft.memberId = entry.member_id
+  draft.slot = entry.slot
+  draft.recipeSlug = entry.recipe_slug
+  draft.servings = entry.servings == null ? '' : String(entry.servings)
+  addErrorKey.value = null
+}
+
+function cancelEdit() {
+  editingId.value = null
+  draft.servings = ''
+  addErrorKey.value = null
+}
+
 async function addMeal() {
   if (draft.day < week.value.start || draft.day > week.value.end || !draft.memberId || !draft.recipeSlug) {
     addErrorKey.value = 'plan.error.invalid'
@@ -114,17 +131,27 @@ async function addMeal() {
   adding.value = true
   addErrorKey.value = null
   try {
-    await $fetch('/meal-plan', {
-      baseURL: '/api',
-      method: 'POST',
-      body: {
-        member_id: draft.memberId,
-        recipe_slug: draft.recipeSlug,
-        day: draft.day,
-        slot: draft.slot,
-        servings,
-      } satisfies MealPlanCreate,
-    })
+    const body = {
+      member_id: draft.memberId,
+      recipe_slug: draft.recipeSlug,
+      day: draft.day,
+      slot: draft.slot,
+      servings,
+    }
+    if (editingId.value) {
+      await $fetch(`/meal-plan/${editingId.value}`, {
+        baseURL: '/api',
+        method: 'PUT',
+        body: body satisfies MealPlanUpdate,
+      })
+      editingId.value = null
+    } else {
+      await $fetch('/meal-plan', {
+        baseURL: '/api',
+        method: 'POST',
+        body: body satisfies MealPlanCreate,
+      })
+    }
     draft.servings = ''
     await refreshPlan()
   } catch (error) {
@@ -207,6 +234,7 @@ async function removeMeal(id: string) {
               :entry="entry"
               :member-name="memberName(entry.member_id)"
               :busy="removingId === entry.id"
+              @edit="startEdit(entry)"
               @remove="removeMeal(entry.id)"
             />
           </section>
@@ -223,6 +251,7 @@ async function removeMeal(id: string) {
             :entry="entry"
             :member-name="memberName(entry.member_id)"
             :busy="removingId === entry.id"
+            @edit="startEdit(entry)"
             @remove="removeMeal(entry.id)"
           />
         </section>
@@ -241,7 +270,7 @@ async function removeMeal(id: string) {
       </div>
 
       <form v-if="members?.length && allRecipes.length" class="form" @submit.prevent="addMeal">
-        <h2>{{ t('plan.add.title') }}</h2>
+        <h2>{{ editingId ? t('plan.edit.title') : t('plan.add.title') }}</h2>
         <div class="grid">
           <label class="field">
             <span>{{ t('plan.add.day') }}</span>
@@ -273,9 +302,16 @@ async function removeMeal(id: string) {
             <small>{{ t('plan.add.servingsHint') }}</small>
           </label>
         </div>
-        <button class="button" type="submit" :disabled="adding">
-          {{ adding ? t('plan.add.saving') : t('plan.add.submit') }}
-        </button>
+        <div class="actions">
+          <button class="button" type="submit" :disabled="adding">
+            {{ adding
+              ? t(editingId ? 'plan.edit.saving' : 'plan.add.saving')
+              : t(editingId ? 'plan.edit.submit' : 'plan.add.submit') }}
+          </button>
+          <button v-if="editingId" class="text-button" type="button" :disabled="adding" @click="cancelEdit">
+            {{ t('recipeNew.cancel') }}
+          </button>
+        </div>
       </form>
     </template>
   </section>
@@ -402,6 +438,27 @@ async function removeMeal(id: string) {
 
 .form h2 {
   font-size: 1.125rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.text-button:hover:not(:disabled) {
+  color: var(--color-text);
 }
 
 .grid {

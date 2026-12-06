@@ -128,6 +128,7 @@
       "estimate": "Oszacuj na podstawie składników",
       "estimating": "Szacowanie…",
       "save": "Zapisz wartości odżywcze",
+      "missing": "Nie udało się oszacować wartości odżywczych. Możesz oszacować je poniżej.",
       "clearHint": "Zostaw wszystkie liczby puste, aby usunąć dane o wartościach odżywczych.",
       "fields": {
         "calories_kcal": "Kalorie (kcal)",
@@ -158,10 +159,22 @@
       "name": "Nazwa etykiety",
       "add": "Dodaj etykietę",
       "adding": "Dodawanie…",
+      "rename": "Zmień nazwę",
+      "renaming": "Zmienianie…",
+      "delete": "Usuń etykietę",
+      "deleteHint": "Etykieta zniknie ze wszystkich przepisów. Tego nie da się cofnąć.",
+      "deleteConfirm": "Usuń",
       "error": {
         "duplicate": "Etykieta o tej nazwie już istnieje.",
         "generic": "Nie udało się zaktualizować etykiet. Spróbuj ponownie za chwilę."
       }
+    },
+    "media": {
+      "cover": "Okładka",
+      "moveEarlier": "Wcześniej",
+      "moveLater": "Później",
+      "remove": "Usuń",
+      "error": "Nie udało się zaktualizować zdjęć ani filmów. Spróbuj ponownie za chwilę."
     },
     "comments": {
       "title": "Notatki",
@@ -345,6 +358,12 @@
       "snack": "Przekąska"
     },
     "remove": "Usuń",
+    "edit": {
+      "action": "Edytuj",
+      "title": "Edytuj ten posiłek",
+      "submit": "Zapisz",
+      "saving": "Zapisywanie…"
+    },
     "emptyDay": "Nic nie zaplanowano",
     "unknownMember": "Ktoś",
     "add": {
