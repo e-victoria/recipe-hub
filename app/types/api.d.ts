@@ -91,6 +91,9 @@ export interface paths {
         /**
          * List Recipes
          * @description Recipes, newest first, with text in `locale` where a translation exists.
+         *
+         *     `label` keeps only recipes that carry that label. An unknown id, or another user's
+         *     custom label, yields an empty list rather than an error.
          */
         get: operations["list_recipes_recipes_get"];
         put?: never;
@@ -230,6 +233,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recipes/{slug}/nutrition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Nutrition
+         * @description Replace this recipe's nutrition. An empty body deletes it. The source is manual.
+         */
+        put: operations["replace_nutrition_recipes__slug__nutrition_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/{slug}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Labels
+         * @description Replace the labels on this recipe. Built-ins and this user's labels are allowed.
+         */
+        put: operations["replace_labels_recipes__slug__labels_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/{slug}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Comments
+         * @description Notes on this recipe, oldest first.
+         */
+        get: operations["list_comments_recipes__slug__comments_get"];
+        put?: never;
+        /** Add Comment */
+        post: operations["add_comment_recipes__slug__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/{slug}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Comment
+         * @description Delete one note. Someone else's recipe or note is a 404.
+         */
+        delete: operations["delete_comment_recipes__slug__comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/{slug}/servings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Servings
+         * @description Scale every translation's ingredient quantities from the current servings to the new ones.
+         */
+        post: operations["change_servings_recipes__slug__servings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Labels
+         * @description Built-in labels, then this user's custom labels.
+         */
+        get: operations["list_labels_labels_get"];
+        put?: never;
+        /**
+         * Create Label
+         * @description A custom label. The key is the slug of the name, and it must be new for this user.
+         */
+        post: operations["create_label_labels_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/labels/{label_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Label
+         * @description Delete one of this user's custom labels. A built-in, or someone else's, is a 404.
+         */
+        delete: operations["delete_label_labels__label_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Family
+         * @description Family members, by name then id.
+         */
+        get: operations["list_family_family_get"];
+        put?: never;
+        /** Create Member */
+        post: operations["create_member_family_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Member */
+        get: operations["get_member_family__member_id__get"];
+        /** Update Member */
+        put: operations["update_member_family__member_id__put"];
+        post?: never;
+        /** Delete Member */
+        delete: operations["delete_member_family__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Meals
+         * @description Meals from `start` through `end` inclusive, at most 31 days.
+         */
+        get: operations["list_meals_meal_plan_get"];
+        put?: never;
+        /**
+         * Create Meal
+         * @description Plan one dish. The same member, day and slot twice is a 409.
+         */
+        post: operations["create_meal_meal_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plan/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Meal
+         * @description Change the dish, the day, the slot or the servings. A colliding slot is a 409.
+         */
+        put: operations["update_meal_meal_plan__entry_id__put"];
+        post?: never;
+        /** Delete Meal */
+        delete: operations["delete_meal_meal_plan__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assistant/ingredients": {
         parameters: {
             query?: never;
@@ -246,6 +479,66 @@ export interface paths {
          *     Works on the list in the request, which may have unsaved edits, and saves nothing.
          */
         post: operations["advise_on_ingredients_assistant_ingredients_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/nutrition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Estimate Nutrition
+         * @description An estimate for the form. It is not saved on a recipe.
+         */
+        post: operations["estimate_nutrition_assistant_nutrition_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Recipe
+         * @description A draft parsed from pasted text or a link. Nothing is saved.
+         */
+        post: operations["import_recipe_assistant_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invent Recipe
+         * @description A draft invented from the cook's request. Nothing is saved.
+         */
+        post: operations["invent_recipe_assistant_recipes_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -286,6 +579,43 @@ export interface components {
              */
             expires_at: string;
             user: components["schemas"]["User"];
+        };
+        /** CommentCreate */
+        CommentCreate: {
+            /** Body */
+            body: string;
+        };
+        /** FamilyMember */
+        FamilyMember: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Preferences */
+            preferences: string | null;
+            /** Daily Calories */
+            daily_calories: number | null;
+            /** Health Conditions */
+            health_conditions: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** FamilyMemberWrite */
+        FamilyMemberWrite: {
+            /** Name */
+            name: string;
+            /** Preferences */
+            preferences?: string | null;
+            /** Daily Calories */
+            daily_calories?: number | null;
+            /** Health Conditions */
+            health_conditions?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -380,6 +710,28 @@ export interface components {
             ingredients: string[];
         };
         /**
+         * Label
+         * @description `name` is null for a built-in; the web app translates `label.builtin.{key}`.
+         */
+        Label: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string | null;
+            /** Builtin */
+            builtin: boolean;
+        };
+        /** LabelCreate */
+        LabelCreate: {
+            /** Name */
+            name: string;
+        };
+        /**
          * Locale
          * @enum {string}
          */
@@ -391,6 +743,79 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MealPlanCreate */
+        MealPlanCreate: {
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Recipe Slug */
+            recipe_slug: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "breakfast" | "lunch" | "dinner" | "snack";
+            /** Servings */
+            servings?: number | null;
+        };
+        /** MealPlanEntry */
+        MealPlanEntry: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /**
+             * Recipe Id
+             * Format: uuid
+             */
+            recipe_id: string;
+            /** Recipe Slug */
+            recipe_slug: string;
+            /** Recipe Title */
+            recipe_title: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "breakfast" | "lunch" | "dinner" | "snack";
+            /** Servings */
+            servings: number | null;
+        };
+        /** MealPlanUpdate */
+        MealPlanUpdate: {
+            /** Recipe Slug */
+            recipe_slug: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "breakfast" | "lunch" | "dinner" | "snack";
+            /** Servings */
+            servings?: number | null;
+        };
         /**
          * MediaUpload
          * @description PUT the file to `upload_url` with the same Content-Type, then confirm `storage_key`.
@@ -400,6 +825,86 @@ export interface components {
             storage_key: string;
             /** Upload Url */
             upload_url: string;
+        };
+        /** Micronutrient */
+        Micronutrient: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "sodium_mg" | "potassium_mg" | "calcium_mg" | "iron_mg" | "vitamin_a_ug" | "vitamin_c_mg" | "vitamin_d_ug";
+            /** Amount */
+            amount: number;
+        };
+        /**
+         * Nutrition
+         * @description Amounts for one serving, or for the whole recipe when `basis` is "recipe".
+         */
+        Nutrition: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "serving" | "recipe";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "manual" | "estimated";
+            /** Calories Kcal */
+            calories_kcal?: number | null;
+            /** Protein G */
+            protein_g?: number | null;
+            /** Fat G */
+            fat_g?: number | null;
+            /** Carbohydrate G */
+            carbohydrate_g?: number | null;
+            /** Fiber G */
+            fiber_g?: number | null;
+            /**
+             * Micronutrients
+             * @default []
+             */
+            micronutrients: components["schemas"]["Micronutrient"][];
+        };
+        /**
+         * NutritionEstimateRequest
+         * @description The recipe as it stands in the editor. Nothing is saved.
+         */
+        NutritionEstimateRequest: {
+            locale: components["schemas"]["Locale"];
+            /** Title */
+            title: string;
+            /** Servings */
+            servings?: number | null;
+            /** Ingredients */
+            ingredients: string[];
+        };
+        /**
+         * NutritionUpdate
+         * @description Replaces a recipe's nutrition. The saved source is always manual.
+         */
+        NutritionUpdate: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "serving" | "recipe";
+            /** Calories Kcal */
+            calories_kcal?: number | null;
+            /** Protein G */
+            protein_g?: number | null;
+            /** Fat G */
+            fat_g?: number | null;
+            /** Carbohydrate G */
+            carbohydrate_g?: number | null;
+            /** Fiber G */
+            fiber_g?: number | null;
+            /**
+             * Micronutrients
+             * @default []
+             */
+            micronutrients: components["schemas"]["Micronutrient"][];
         };
         /**
          * Recipe
@@ -431,6 +936,21 @@ export interface components {
             updated_at: string;
             /** Translations */
             translations: components["schemas"]["RecipeTranslationOut"][];
+        };
+        /** RecipeComment */
+        RecipeComment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** RecipeCreate */
         RecipeCreate: {
@@ -484,6 +1004,29 @@ export interface components {
             images: components["schemas"]["RecipeImage"][];
             /** Videos */
             videos: components["schemas"]["RecipeVideo"][];
+            nutrition: components["schemas"]["Nutrition"] | null;
+            /** Labels */
+            labels: components["schemas"]["Label"][];
+        };
+        /**
+         * RecipeDraft
+         * @description A recipe for the form to fill in. The assistant has not saved it.
+         */
+        RecipeDraft: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Servings */
+            servings: number | null;
+            /** Prep Minutes */
+            prep_minutes: number | null;
+            /** Cook Minutes */
+            cook_minutes: number | null;
+            /** Ingredients */
+            ingredients: string[];
+            /** Steps */
+            steps: string[];
         };
         /**
          * RecipeImage
@@ -503,6 +1046,28 @@ export interface components {
             width: number | null;
             /** Height */
             height: number | null;
+        };
+        /**
+         * RecipeImportRequest
+         * @description Exactly one of `text` or `url`. A url is fetched and then parsed; nothing is saved.
+         */
+        RecipeImportRequest: {
+            locale: components["schemas"]["Locale"];
+            /** Text */
+            text?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** RecipeInventRequest */
+        RecipeInventRequest: {
+            locale: components["schemas"]["Locale"];
+            /** Request */
+            request: string;
+        };
+        /** RecipeLabelsUpdate */
+        RecipeLabelsUpdate: {
+            /** Label Ids */
+            label_ids: string[];
         };
         /**
          * RecipeSummary
@@ -533,6 +1098,9 @@ export interface components {
              */
             created_at: string;
             cover: components["schemas"]["RecipeImage"] | null;
+            nutrition: components["schemas"]["Nutrition"] | null;
+            /** Labels */
+            labels: components["schemas"]["Label"][];
         };
         /** RecipeTranslationIn */
         RecipeTranslationIn: {
@@ -601,6 +1169,11 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** ServingsChange */
+        ServingsChange: {
+            /** Servings */
+            servings: number;
         };
         /** User */
         User: {
@@ -764,6 +1337,7 @@ export interface operations {
                 locale?: components["schemas"]["Locale"];
                 limit?: number;
                 offset?: number;
+                label?: string | null;
             };
             header?: never;
             path?: never;
@@ -1096,6 +1670,573 @@ export interface operations {
             };
         };
     };
+    replace_nutrition_recipes__slug__nutrition_put: {
+        parameters: {
+            query?: {
+                locale?: components["schemas"]["Locale"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NutritionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_labels_recipes__slug__labels_put: {
+        parameters: {
+            query?: {
+                locale?: components["schemas"]["Locale"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeLabelsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_comments_recipes__slug__comments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeComment"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_comment_recipes__slug__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeComment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_comment_recipes__slug__comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_servings_recipes__slug__servings_post: {
+        parameters: {
+            query?: {
+                locale?: components["schemas"]["Locale"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServingsChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_labels_labels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Label"][];
+                };
+            };
+        };
+    };
+    create_label_labels_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabelCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Label"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_label_labels__label_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                label_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_family_family_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyMember"][];
+                };
+            };
+        };
+    };
+    create_member_family_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyMemberWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyMember"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_member_family__member_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyMember"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_member_family__member_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyMemberWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyMember"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_member_family__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_meals_meal_plan_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                locale?: components["schemas"]["Locale"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanEntry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_meal_meal_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealPlanCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_meal_meal_plan__entry_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealPlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_meal_meal_plan__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     advise_on_ingredients_assistant_ingredients_post: {
         parameters: {
             query?: never;
@@ -1116,6 +2257,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngredientAdvice"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estimate_nutrition_assistant_nutrition_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NutritionEstimateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Nutrition"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_recipe_assistant_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invent_recipe_assistant_recipes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInventRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDraft"];
                 };
             };
             /** @description Validation Error */

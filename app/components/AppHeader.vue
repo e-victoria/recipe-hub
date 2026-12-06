@@ -14,7 +14,11 @@ async function onLogout() {
     <div class="content bar">
     <NuxtLink class="brand" :to="localePath('/')">{{ t('app.name') }}</NuxtLink>
     <nav class="nav">
-      <NuxtLink v-if="user" :to="localePath('/recipes')">{{ t('nav.recipes') }}</NuxtLink>
+      <template v-if="user">
+        <NuxtLink :to="localePath('/recipes')">{{ t('nav.recipes') }}</NuxtLink>
+        <NuxtLink :to="localePath('/plan')">{{ t('nav.plan') }}</NuxtLink>
+        <NuxtLink :to="localePath('/family')">{{ t('nav.family') }}</NuxtLink>
+      </template>
     </nav>
     <div class="account">
       <template v-if="user">
@@ -41,8 +45,10 @@ async function onLogout() {
 .bar {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  height: 3.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  min-height: 3.5rem;
+  padding-block: 0.55rem;
   font-size: 0.9375rem;
 }
 
@@ -55,7 +61,11 @@ async function onLogout() {
 }
 
 .nav {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
 }
 
 .nav a {

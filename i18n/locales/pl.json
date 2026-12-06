@@ -33,6 +33,8 @@
   },
   "nav": {
     "recipes": "Przepisy",
+    "plan": "Jadłospis",
+    "family": "Rodzina",
     "login": "Zaloguj się",
     "logout": "Wyloguj się",
     "account": "Zalogowano jako {email}"
@@ -53,7 +55,17 @@
       "title": "Nie udało się wczytać przepisów",
       "hint": "Sprawdź połączenie i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
-    }
+    },
+    "filters": {
+      "label": "Filtruj według etykiety",
+      "all": "Wszystkie"
+    },
+    "filterEmpty": {
+      "title": "Brak przepisów z tą etykietą",
+      "hint": "Wybierz inną etykietę albo pokaż wszystkie przepisy."
+    },
+    "loadMore": "Pokaż więcej przepisów",
+    "loadingMore": "Ładowanie…"
   },
   "media": {
     "field": "Zdjęcia i filmy",
@@ -90,7 +102,76 @@
     "mediaFailed": "Przepis został zapisany, ale nie udało się przesłać niektórych zdjęć lub filmów. Możesz dodać je poniżej.",
     "addMedia": "Dodaj zdjęcia i filmy",
     "upload": "Prześlij",
-    "uploadFailed": "Nie udało się przesłać niektórych plików. Spróbuj ponownie."
+    "uploadFailed": "Nie udało się przesłać niektórych plików. Spróbuj ponownie.",
+    "portions": {
+      "title": "Porcje",
+      "current": "Obecnie porcji: {value}",
+      "new": "Nowa liczba porcji",
+      "scale": "Przelicz składniki",
+      "scaling": "Przeliczanie…",
+      "unknown": "Ustaw liczbę porcji przez Edytuj — dopiero wtedy da się przeliczyć składniki.",
+      "error": "Nie udało się zmienić liczby porcji. Spróbuj ponownie za chwilę."
+    },
+    "nutrition": {
+      "title": "Wartości odżywcze",
+      "empty": "Nie ma jeszcze danych o wartościach odżywczych.",
+      "basisLabel": "Ilości",
+      "basis": {
+        "serving": "Na porcję",
+        "recipe": "Na cały przepis"
+      },
+      "source": {
+        "manual": "Wpisane ręcznie",
+        "estimated": "Oszacowane"
+      },
+      "edit": "Edytuj wartości odżywcze",
+      "estimate": "Oszacuj na podstawie składników",
+      "estimating": "Szacowanie…",
+      "save": "Zapisz wartości odżywcze",
+      "clearHint": "Zostaw wszystkie liczby puste, aby usunąć dane o wartościach odżywczych.",
+      "fields": {
+        "calories_kcal": "Kalorie (kcal)",
+        "protein_g": "Białko (g)",
+        "fat_g": "Tłuszcz (g)",
+        "carbohydrate_g": "Węglowodany (g)",
+        "fiber_g": "Błonnik (g)",
+        "sodium_mg": "Sód (mg)",
+        "potassium_mg": "Potas (mg)",
+        "calcium_mg": "Wapń (mg)",
+        "iron_mg": "Żelazo (mg)",
+        "vitamin_a_ug": "Witamina A (µg)",
+        "vitamin_c_mg": "Witamina C (mg)",
+        "vitamin_d_ug": "Witamina D (µg)"
+      },
+      "error": {
+        "invalid": "Wartości nie mogą być ujemne.",
+        "generic": "Nie udało się zapisać wartości odżywczych. Spróbuj ponownie za chwilę."
+      }
+    },
+    "labels": {
+      "title": "Etykiety",
+      "edit": "Edytuj etykiety",
+      "save": "Zapisz etykiety",
+      "saving": "Zapisywanie…",
+      "none": "Nie ma jeszcze etykiet.",
+      "create": "Nowa etykieta",
+      "name": "Nazwa etykiety",
+      "add": "Dodaj etykietę",
+      "adding": "Dodawanie…",
+      "error": {
+        "duplicate": "Etykieta o tej nazwie już istnieje.",
+        "generic": "Nie udało się zaktualizować etykiet. Spróbuj ponownie za chwilę."
+      }
+    },
+    "comments": {
+      "title": "Notatki",
+      "empty": "Nie ma jeszcze notatek.",
+      "placeholder": "Notatka na kolejny raz",
+      "add": "Dodaj notatkę",
+      "adding": "Dodawanie…",
+      "delete": "Usuń notatkę",
+      "error": "Nie udało się zaktualizować notatek. Spróbuj ponownie za chwilę."
+    }
   },
   "ingredients": {
     "edit": "Edytuj",
@@ -153,6 +234,26 @@
     "error": {
       "invalid": "Niektóre pola są nieprawidłowe. Sprawdź je i spróbuj ponownie.",
       "generic": "Nie udało się zapisać przepisu. Spróbuj ponownie za chwilę."
+    },
+    "modes": {
+      "label": "Jak chcesz go dodać?",
+      "write": "Napisz",
+      "paste": "Wklej",
+      "ask": "Zapytaj"
+    },
+    "paste": {
+      "text": "Tekst przepisu",
+      "textHint": "Wklej przepis skopiowany skądinąd.",
+      "url": "Albo link",
+      "urlHint": "Adres strony z przepisem. Podaj tekst albo link — tylko jedno z dwojga.",
+      "submit": "Wypełnij formularz",
+      "working": "Czytam…"
+    },
+    "ask": {
+      "request": "Co chcesz ugotować?",
+      "placeholder": "np. szybka zupa z soczewicy na kolację",
+      "submit": "Zaproponuj przepis",
+      "working": "Myślę…"
     }
   },
   "auth": {
@@ -183,6 +284,96 @@
       "invalidInput": "Sprawdź adres e-mail i użyj hasła o długości co najmniej 8 znaków.",
       "tooMany": "Zbyt wiele prób. Odczekaj kilka minut i spróbuj ponownie.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+    }
+  },
+  "assistant": {
+    "error": {
+      "unavailable": "Asystent jest teraz niedostępny.",
+      "tooMany": "Zbyt wiele zapytań. Odczekaj chwilę i spróbuj ponownie.",
+      "invalid": "Sprawdź, co wpisano, i spróbuj ponownie.",
+      "generic": "Asystent nie mógł tego zrobić. Spróbuj ponownie za chwilę."
+    }
+  },
+  "label": {
+    "builtin": {
+      "kids-friendly": "Dla dzieci",
+      "thermomix": "Thermomix"
+    }
+  },
+  "family": {
+    "title": "Rodzina",
+    "empty": {
+      "title": "Nikogo tu jeszcze nie ma",
+      "hint": "Dodaj osoby, dla których gotujesz — ich upodobania i to, na co trzeba uważać."
+    },
+    "add": "Dodaj osobę",
+    "edit": "Edytuj",
+    "editTitle": "Edytuj: {name}",
+    "save": "Zapisz",
+    "delete": "Usuń",
+    "deleteHint": "To usunie {name} i zaplanowane dla tej osoby posiłki. Tego nie cofniesz.",
+    "deleteConfirm": "Usuń",
+    "deleting": "Usuwanie…",
+    "fields": {
+      "name": "Imię",
+      "preferences": "Preferencje",
+      "dailyCalories": "Kalorie dziennie",
+      "health": "Stan zdrowia"
+    },
+    "calories": "{value} kcal dziennie",
+    "error": {
+      "invalid": "Sprawdź imię i liczbę kalorii, a potem spróbuj ponownie.",
+      "generic": "Nie udało się zapisać. Spróbuj ponownie za chwilę.",
+      "delete": "Nie udało się usunąć tej osoby. Spróbuj ponownie za chwilę.",
+      "load": "Nie udało się wczytać rodziny."
+    }
+  },
+  "plan": {
+    "title": "Jadłospis",
+    "thisWeek": "Ten tydzień",
+    "prev": "Poprzedni tydzień",
+    "next": "Następny tydzień",
+    "view": {
+      "label": "Widok",
+      "calendar": "Kalendarz",
+      "list": "Lista"
+    },
+    "slots": {
+      "breakfast": "Śniadanie",
+      "lunch": "Obiad",
+      "dinner": "Kolacja",
+      "snack": "Przekąska"
+    },
+    "remove": "Usuń",
+    "emptyDay": "Nic nie zaplanowano",
+    "unknownMember": "Ktoś",
+    "add": {
+      "title": "Dodaj posiłek",
+      "day": "Dzień",
+      "member": "Kto",
+      "slot": "Posiłek",
+      "recipe": "Przepis",
+      "servings": "Porcje",
+      "servingsHint": "Opcjonalnie.",
+      "submit": "Dodaj do jadłospisu",
+      "saving": "Dodawanie…"
+    },
+    "noFamily": {
+      "title": "Najpierw dodaj rodzinę",
+      "hint": "Posiłki planuje się dla osób. Dodaj kogoś i wróć tutaj.",
+      "link": "Przejdź do rodziny"
+    },
+    "noRecipes": {
+      "title": "Brak przepisów do planu",
+      "hint": "Najpierw dodaj przepis, potem umieścisz go w menu.",
+      "link": "Dodaj przepis"
+    },
+    "error": {
+      "load": "Nie udało się wczytać jadłospisu.",
+      "conflict": "Ta osoba ma już ten posiłek zaplanowany na ten dzień.",
+      "missing": "Nie znaleziono tej osoby albo przepisu.",
+      "invalid": "Sprawdź posiłek i spróbuj ponownie.",
+      "generic": "Nie udało się zaktualizować jadłospisu. Spróbuj ponownie za chwilę."
     }
   }
 }

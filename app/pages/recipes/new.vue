@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { Locale, Recipe } from '~/types'
+import type { Locale, Recipe, RecipeDraft, RecipeImportRequest, RecipeInventRequest } from '~/types'
+import { recipeAssistantErrorKey, statusCodeOf } from '~/utils/httpError'
+import { draftToForm } from '~/utils/recipeDraft'
 
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
@@ -21,9 +23,80 @@ const files = ref<File[]>([])
 const uploading = ref<number | null>(null)
 const mediaApi = useMediaApi()
 
+const mode = ref<'write' | 'paste' | 'ask'>('write')
+const pasteText = ref('')
+const pasteUrl = ref('')
+const askText = ref('')
+const assistantBusy = ref(false)
+const assistantErrorKey = ref<string | null>(null)
+const titleInput = useTemplateRef<HTMLInputElement>('titleInput')
+
 const localeOptions = computed(() =>
   locales.value.map((item) => ({ code: item.code as Locale, name: item.name ?? item.code })),
 )
+
+watch(mode, () => {
+  assistantErrorKey.value = null
+})
+
+async function applyDraft(draft: RecipeDraft) {
+  Object.assign(form, draftToForm(draft))
+  mode.value = 'write'
+  assistantErrorKey.value = null
+  await nextTick()
+  titleInput.value?.focus()
+}
+
+async function importRecipe() {
+  const text = pasteText.value.trim()
+  const url = pasteUrl.value.trim()
+  if ((text.length === 0) === (url.length === 0)) {
+    assistantErrorKey.value = 'assistant.error.invalid'
+    return
+  }
+  assistantBusy.value = true
+  assistantErrorKey.value = null
+  try {
+    const body: RecipeImportRequest = text
+      ? { locale: form.locale, text }
+      : { locale: form.locale, url }
+    const draft = await $fetch<RecipeDraft>('/assistant/import', {
+      baseURL: '/api',
+      method: 'POST',
+      body,
+    })
+    pasteText.value = ''
+    pasteUrl.value = ''
+    await applyDraft(draft)
+  } catch (error) {
+    assistantErrorKey.value = recipeAssistantErrorKey(statusCodeOf(error))
+  } finally {
+    assistantBusy.value = false
+  }
+}
+
+async function askRecipe() {
+  const request = askText.value.trim()
+  if (!request) {
+    assistantErrorKey.value = 'assistant.error.invalid'
+    return
+  }
+  assistantBusy.value = true
+  assistantErrorKey.value = null
+  try {
+    const draft = await $fetch<RecipeDraft>('/assistant/recipes', {
+      baseURL: '/api',
+      method: 'POST',
+      body: { locale: form.locale, request } satisfies RecipeInventRequest,
+    })
+    askText.value = ''
+    await applyDraft(draft)
+  } catch (error) {
+    assistantErrorKey.value = recipeAssistantErrorKey(statusCodeOf(error))
+  } finally {
+    assistantBusy.value = false
+  }
+}
 
 async function submit() {
   submitting.value = true
@@ -57,20 +130,66 @@ async function submit() {
     <NuxtLink class="back" :to="localePath('/recipes')">← {{ t('recipeNew.back') }}</NuxtLink>
     <h1 class="page-title">{{ t('recipeNew.title') }}</h1>
 
+    <label class="field">
+      <span>{{ t('recipeNew.fields.language') }}</span>
+      <select v-model="form.locale">
+        <option v-for="option in localeOptions" :key="option.code" :value="option.code">
+          {{ option.name }}
+        </option>
+      </select>
+      <small>{{ t('recipeNew.hints.language') }}</small>
+    </label>
+
+    <div class="modes" role="tablist" :aria-label="t('recipeNew.modes.label')">
+      <button type="button" role="tab" :aria-selected="mode === 'write'" :class="{ active: mode === 'write' }" @click="mode = 'write'">
+        {{ t('recipeNew.modes.write') }}
+      </button>
+      <button type="button" role="tab" :aria-selected="mode === 'paste'" :class="{ active: mode === 'paste' }" @click="mode = 'paste'">
+        {{ t('recipeNew.modes.paste') }}
+      </button>
+      <button type="button" role="tab" :aria-selected="mode === 'ask'" :class="{ active: mode === 'ask' }" @click="mode = 'ask'">
+        {{ t('recipeNew.modes.ask') }}
+      </button>
+    </div>
+
+    <div v-if="mode === 'paste'" class="assist">
+      <label class="field">
+        <span>{{ t('recipeNew.paste.text') }}</span>
+        <textarea v-model="pasteText" rows="8" maxlength="20000" :disabled="assistantBusy" />
+        <small>{{ t('recipeNew.paste.textHint') }}</small>
+      </label>
+      <label class="field">
+        <span>{{ t('recipeNew.paste.url') }}</span>
+        <input v-model="pasteUrl" type="url" maxlength="2000" :disabled="assistantBusy" />
+        <small>{{ t('recipeNew.paste.urlHint') }}</small>
+      </label>
+      <p v-if="assistantErrorKey" class="error" role="alert">{{ t(assistantErrorKey) }}</p>
+      <button class="button secondary" type="button" :disabled="assistantBusy" @click="importRecipe">
+        {{ assistantBusy ? t('recipeNew.paste.working') : t('recipeNew.paste.submit') }}
+      </button>
+    </div>
+
+    <div v-else-if="mode === 'ask'" class="assist">
+      <label class="field">
+        <span>{{ t('recipeNew.ask.request') }}</span>
+        <textarea
+          v-model="askText"
+          rows="4"
+          maxlength="500"
+          :placeholder="t('recipeNew.ask.placeholder')"
+          :disabled="assistantBusy"
+        />
+      </label>
+      <p v-if="assistantErrorKey" class="error" role="alert">{{ t(assistantErrorKey) }}</p>
+      <button class="button secondary" type="button" :disabled="assistantBusy" @click="askRecipe">
+        {{ assistantBusy ? t('recipeNew.ask.working') : t('recipeNew.ask.submit') }}
+      </button>
+    </div>
+
     <form class="form" @submit.prevent="submit">
       <label class="field">
-        <span>{{ t('recipeNew.fields.language') }}</span>
-        <select v-model="form.locale">
-          <option v-for="option in localeOptions" :key="option.code" :value="option.code">
-            {{ option.name }}
-          </option>
-        </select>
-        <small>{{ t('recipeNew.hints.language') }}</small>
-      </label>
-
-      <label class="field">
         <span>{{ t('recipeNew.fields.title') }}</span>
-        <input v-model="form.title" type="text" required maxlength="300" />
+        <input ref="titleInput" v-model="form.title" type="text" required maxlength="300" />
       </label>
 
       <label class="field">
@@ -110,7 +229,7 @@ async function submit() {
       <p v-if="errorKey" class="error" role="alert">{{ t(errorKey) }}</p>
 
       <div class="actions">
-        <button class="button" type="submit" :disabled="submitting">
+        <button class="button" type="submit" :disabled="submitting || assistantBusy">
           <template v-if="uploading">
             {{ t('media.uploading', { current: uploading, total: files.length }) }}
           </template>
@@ -124,12 +243,43 @@ async function submit() {
 
 <style scoped>
 .recipe-new {
+  display: grid;
+  gap: 1.5rem;
   max-width: 36rem;
   padding: 2rem 0 4rem;
 }
 
 .page-title {
-  margin: 1.25rem 0 2rem;
+  margin: 0;
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.modes button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.modes button.active {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-on-accent);
+}
+
+.assist {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .form {

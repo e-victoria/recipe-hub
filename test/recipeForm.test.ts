@@ -73,6 +73,8 @@ const detail: RecipeDetail = {
   updated_at: '2026-01-01T00:00:00Z',
   images: [],
   videos: [],
+  nutrition: null,
+  labels: [],
 }
 
 describe('recipeToForm', () => {

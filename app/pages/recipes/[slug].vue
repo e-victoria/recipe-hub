@@ -217,6 +217,9 @@ function onUploaded() {
           </li>
         </ul>
 
+        <RecipeLabels :slug="recipe.slug" :labels="recipe.labels" @saved="refresh()" />
+        <RecipePortions :slug="recipe.slug" :servings="recipe.servings" @saved="refresh()" />
+
         <img
           v-if="cover"
           class="cover"
@@ -269,6 +272,16 @@ function onUploaded() {
           </section>
         </div>
 
+        <RecipeNutrition
+          :slug="recipe.slug"
+          :locale="recipe.locale"
+          :title="recipe.title"
+          :servings="recipe.servings"
+          :ingredients="recipe.ingredients"
+          :nutrition="recipe.nutrition"
+          @saved="refresh()"
+        />
+
         <section v-if="moreImages.length">
           <h2>{{ t('recipe.photos') }}</h2>
           <ul class="gallery">
@@ -293,6 +306,8 @@ function onUploaded() {
             </video>
           </div>
         </section>
+
+        <RecipeComments :slug="recipe.slug" />
       </article>
 
       <RecipeMediaUpload

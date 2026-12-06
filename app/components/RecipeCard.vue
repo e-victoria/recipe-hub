@@ -40,6 +40,11 @@ const meta = computed(() => recipeMeta(props.recipe))
       <ul v-if="meta.length" class="meta">
         <li v-for="item in meta" :key="item.key">{{ t(item.key, { value: item.value }) }}</li>
       </ul>
+      <ul v-if="recipe.labels.length" class="labels">
+        <li v-for="label in recipe.labels" :key="label.id">
+          <LabelChip :label="label" />
+        </li>
+      </ul>
     </div>
   </article>
 </template>
@@ -142,5 +147,14 @@ h2 {
 .meta li + li::before {
   content: '·';
   margin: 0 0.4rem;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 </style>
